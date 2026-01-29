@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; background: #181818; padding: 40px; border-radius: 8px; margin-top: 20px;">
+    <h1 style="margin-bottom: 20px;">Upload Music</h1>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}<div style="background: #1db954; color: black; padding: 10px; margin-bottom: 20px; border-radius: 4px;">{{ messages[0] }}</div>{% endif %}
+    {% endwith %}
+
+    <form action="/admin/upload" method="POST" enctype="multipart/form-data">
+        <label style="display: block; margin: 10px 0;">Song Title</label>
+        <input type="text" name="title" style="width: 100%; padding: 10px; background: #333; border: none; color: white; border-radius: 4px;" required>
+
+        <label style="display: block; margin: 10px 0;">Artist Name</label>
+        <input type="text" name="artist" style="width: 100%; padding: 10px; background: #333; border: none; color: white; border-radius: 4px;" required>
+
+        <label style="display: block; margin: 10px 0;">Album Name</label>
+        <input type="text" name="album" style="width: 100%; padding: 10px; background: #333; border: none; color: white; border-radius: 4px;" required>
+
+        <label style="display: block; margin: 10px 0;">MP3 File</label>
+        <input type="file" name="mp3_file" accept=".mp3" style="color: white; margin-bottom: 10px;" required>
+
+        <label style="display: block; margin: 10px 0;">Cover Art</label>
+        <input type="file" name="cover_file" accept="image/*" style="color: white; margin-bottom: 20px;">
+
+        <button class="btn-green" style="width: 100%; padding: 12px; background-color: #1db954; border: none; border-radius: 50px; font-weight: bold; cursor: pointer;">UPLOAD</button>
+    </form>
+</div>
+{% endblock %}

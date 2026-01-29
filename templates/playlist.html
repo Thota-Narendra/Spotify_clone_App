@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- PLAYLIST HEADER -->
+<div style="display: flex; align-items: flex-end; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;">
+    <div style="width: 190px; height: 190px; background: #282828; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 60px rgba(0,0,0,0.5);">
+        <i class="fas fa-music" style="font-size: 64px; color: #7f7f7f;"></i>
+    </div>
+    <div style="width: 100%;">
+        <p style="font-size: 12px; font-weight: 700; margin: 0;">PLAYLIST</p>
+        <h1 contenteditable="true" onblur="renamePlaylist({{ playlist.id }}, this.innerText)"
+            style="font-size: 70px; font-weight: 900; margin: 0; line-height: 1; cursor: text;">
+            {{ playlist.name }}
+        </h1>
+        <p style="color: #b3b3b3; margin-top: 10px; font-size: 14px;">{{ playlist.songs|length }} Songs</p>
+    </div>
+</div>
+
+<!-- SONG LIST -->
+<div>
+    {% if not playlist.songs %}
+    <p style="color: #b3b3b3; padding: 20px;">This playlist is empty.</p>
+    {% endif %}
+
+    {% for song in playlist.songs %}
+    <div class="song-row" id="song-row-{{ song.id }}">
+        <!-- Play Area -->
+        <div onclick="playFromPlaylist({{ loop.index0 }})" style="flex: 1; display: flex; align-items: center; gap: 16px; cursor: pointer;">
+            <span style="color: #b3b3b3; width: 20px;">{{ loop.index }}</span>
+            <div>
+                <div style="color: white; font-size: 16px;">{{ song.title }}</div>
+                <div style="font-size: 14px; color: #b3b3b3;">{{ song.album.artist.name }}</div>
+            </div>
+        </div>
+
+        <!-- Remove Button -->
+        <button onclick="removeSong({{ playlist.id }}, {{ song.id }})"
+                style="background: transparent; border: none; color: #b3b3b3; cursor: pointer; font-size: 14px;" title="Remove Song">
+            <i class="fas fa-trash"></i>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- JAVASCRIPT FOR THIS PAGE -->
+<script>
+    const playlistData = [
+        {% for song in playlist.songs %}
+    {
+        file: "{{ song.file_path }}",
+            title: "{{ song.title }}",
+        artist: "{{ song.album.artist.name }}",
+        cover: "{{ url_for('static', filename='images/' + song.album.cover_image) }}"
+    },
+    {% endfor %}
+    ];
+
+    function playFromPlaylist(index) {
+        // Function located in main.js
+        loadQueue(playlistData, index);
+    }
+
+    function renamePlaylist(pid, name) {
+        fetch(`/playlist/${pid}/update_name`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ name: name })
+        });
+    }
+
+    function removeSong(pid, sid) {
+        if(confirm("Remove this song from playlist?")) {
+            fetch('/playlist/remove_song', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ playlist_id: pid, song_id: sid })
+            })
+                .then(r => r.json())
+                .then(d => {
+                    if(d.success) document.getElementById('song-row-'+sid).remove();
+                });
+        }
+    }
+</script>
+{% endblock %}

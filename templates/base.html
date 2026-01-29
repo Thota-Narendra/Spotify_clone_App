@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spotify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="spotify-wrapper">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="logo"><i class="fab fa-spotify" style="font-size: 28px;"></i> Spotify</div>
+
+        <a href="{{ url_for('index') }}"><i class="fas fa-home"></i> Home</a>
+        <a href="#" onclick="document.getElementById('search-form').submit(); return false;"><i class="fas fa-search"></i> Search</a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user"></i> Profile</a>
+        <a href="/admin/upload"><i class="fas fa-plus-circle"></i> Upload Song</a>
+
+        <hr>
+
+        <div style="padding: 0 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; color: #b3b3b3;">
+            <span style="font-size: 11px; font-weight: bold; letter-spacing: 1px;">PLAYLISTS</span>
+            <i class="fas fa-plus" onclick="createNewPlaylist()" style="cursor: pointer; font-size: 14px;" title="Create Playlist"></i>
+        </div>
+
+        <div style="flex: 1; overflow-y: auto;">
+            {% for p in playlists %}
+            <a href="{{ url_for('playlist_view', playlist_id=p.id) }}">{{ p.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- MAIN VIEW (Where index, playlist, search load) -->
+    <div class="main-view">
+        <!-- Hidden Search Form -->
+        <form id="search-form" action="{{ url_for('search') }}" method="GET" style="display: none;">
+            <input type="text" name="q">
+        </form>
+
+        <!-- Content Block -->
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- PLAYER BAR -->
+    <div class="now-playing-bar">
+        <!-- Left: Song Info -->
+        <div style="width: 30%; display: flex; align-items: center; gap: 14px;">
+            <img id="player-img" src="" style="width: 56px; height: 56px; display: none; border-radius: 4px; object-fit: cover;">
+            <div>
+                <h4 id="player-title" style="margin: 0; color: white; font-size: 14px;">Select a song</h4>
+                <p id="player-artist" style="margin: 0; color: #b3b3b3; font-size: 11px;"></p>
+            </div>
+        </div>
+
+        <!-- Center: Controls -->
+        <div class="player-controls">
+            <div class="control-buttons">
+                <button onclick="playPrevious()"><i class="fas fa-step-backward"></i></button>
+                <button class="play-pause-btn" onclick="togglePlay()"><i id="play-btn" class="fas fa-play-circle"></i></button>
+                <button onclick="playNext()"><i class="fas fa-step-forward"></i></button>
+            </div>
+            <div style="width: 100%; display: flex; align-items: center; gap: 8px;">
+                <span id="current-time" style="font-size: 11px; color: #b3b3b3;">0:00</span>
+                <input type="range" id="seek-bar" value="0" oninput="seekAudio()">
+                <span id="duration-time" style="font-size: 11px; color: #b3b3b3;">0:00</span>
+            </div>
+        </div>
+
+        <!-- Right: Volume -->
+        <div style="width: 30%; display: flex; justify-content: flex-end; align-items: center;">
+            <i class="fas fa-volume-up" style="color: #b3b3b3; margin-right: 10px;"></i>
+            <input type="range" max="1" step="0.1" value="1" oninput="setVolume(this.value)" style="width: 100px;">
+        </div>
+    </div>
+</div>
+
+<!-- AUDIO LOGIC -->
+<audio id="audio-source" ontimeupdate="updateProgress()" onended="playNext()"></audio>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

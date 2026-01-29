@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="margin-bottom: 20px;">Results for "{{ query }}"</h2>
+
+{% if not songs %}
+<p style="color: #b3b3b3;">No songs found.</p>
+{% endif %}
+
+{% for song in songs %}
+<div class="song-row" style="justify-content: space-between;">
+
+    <div onclick="playSong('{{ song.file_path }}', '{{ song.title }}', '{{ song.album.artist.name }}', '{{ url_for('static', filename='images/' + song.album.cover_image) }}')"
+         style="display: flex; align-items: center; gap: 15px; cursor: pointer; flex: 1;">
+        <i class="fas fa-play" style="color: white;"></i>
+        <div>
+            <div style="font-weight: 500; color: white;">{{ song.title }}</div>
+            <div style="font-size: 12px; color: #b3b3b3;">{{ song.album.artist.name }}</div>
+        </div>
+    </div>
+
+    <!-- Add to Playlist Dropdown -->
+    <select onchange="addToPlaylist(this.value, {{ song.id }})"
+            style="background: #333; color: white; border: none; padding: 5px 10px; border-radius: 4px; outline: none;">
+        <option value="">+ Add to Playlist</option>
+        {% for p in playlists %}
+        <option value="{{ p.id }}">{{ p.name }}</option>
+        {% endfor %}
+    </select>
+
+</div>
+{% endfor %}
+
+<script>
+    function addToPlaylist(pid, sid) {
+        if(pid) {
+            fetch('/playlist/add_song', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ playlist_id: pid, song_id: sid })
+            })
+                .then(r => r.json())
+                .then(d => {
+                    if(d.success) alert("Song added to playlist!");
+                });
+        }
+    }
+</script>
+{% endblock %}

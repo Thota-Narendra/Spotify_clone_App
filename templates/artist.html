@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Artist Hero Section -->
+<div style="height: 300px; margin: -20px -32px 0 -32px; background-image: linear-gradient(rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%), url('{{ url_for('static', filename='images/' + artist.image_file) }}'); background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 32px;">
+    <div style="color: white;">
+        <span style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
+            <i class="fas fa-certificate" style="color: #3d91f4;"></i> Verified Artist
+        </span>
+        <h1 style="font-size: 90px; font-weight: 900; margin: 0;">{{ artist.name }}</h1>
+        <p style="margin-top: 10px;">{{ artist.bio }}</p>
+    </div>
+</div>
+
+<!-- Controls -->
+<div style="padding: 24px 0; display: flex; align-items: center; gap: 32px;">
+    <!-- Play Button -->
+    <button style="width: 56px; height: 56px; border-radius: 50%; background-color: #1db954; border: none; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.1s;"
+            onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+        <i class="fas fa-play"></i>
+    </button>
+
+    <!-- Follow Button -->
+    <button id="follow-btn" onclick="toggleFollow({{ artist.id }})"
+            style="background-color: transparent; border: 1px solid #727272; color: white; padding: 7px 15px; border-radius: 4px; font-weight: 700; font-size: 12px; letter-spacing: 1px; cursor: pointer; text-transform: uppercase;">
+        {{ 'FOLLOWING' if is_following else 'FOLLOW' }}
+    </button>
+</div>
+
+<h2>Popular</h2>
+<div style="margin-bottom: 40px;">
+    {% for album in artist.albums %}
+    {% for song in album.songs %}
+    <div class="song-row" onclick="playSong('{{ song.file_path }}', '{{ song.title }}', '{{ artist.name }}')">
+        <div class="song-number">{{ loop.index }}</div>
+        <div class="title">
+            <span style="color: white; font-weight: 500;">{{ song.title }}</span>
+        </div>
+        <div>{{ album.title }}</div>
+        <div>3:45</div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+</div>
+
+<h2>Albums</h2>
+<div class="card-grid">
+    {% for album in artist.albums %}
+    <div class="spotify-card">
+        <img src="{{ url_for('static', filename='images/' + album.cover_image) }}">
+        <h4>{{ album.title }}</h4>
+        <p>{{ artist.name }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    function toggleFollow(artistId) {
+        fetch(`/artist/${artistId}/toggle_follow`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                const btn = document.getElementById('follow-btn');
+                if (data.status === 'followed') {
+                    btn.innerText = "FOLLOWING";
+                } else {
+                    btn.innerText = "FOLLOW";
+                }
+            });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:40px; display:flex; align-items:center; gap:20px;">
+    <img src="{{ url_for('static', filename='images/' + user.profile_pic) }}" style="width:150px; height:150px; border-radius:50%; object-fit:cover;">
+    <div>
+        <p>PROFILE</p>
+        <h1>{{ user.username }}</h1>
+        <p>{{ user.email }}</p>
+    </div>
+</div>
+<div style="padding:20px;">
+    <h3>Update Profile</h3>
+    <form action="/profile" method="POST" enctype="multipart/form-data" style="max-width:300px;">
+        <input type="text" name="username" value="{{ user.username }}" style="width:100%; padding:10px; margin:5px 0;">
+        <input type="email" name="email" value="{{ user.email }}" style="width:100%; padding:10px; margin:5px 0;">
+        <input type="file" name="profile_pic" style="margin:5px 0;">
+        <button class="btn-green">SAVE CHANGES</button>
+    </form>
+</div>
+{% endblock %}

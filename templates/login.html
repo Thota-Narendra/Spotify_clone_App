@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Spotify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: black;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        /* Header Logo */
+        .header {
+            width: 100%;
+            padding: 25px 0;
+            text-align: center;
+            border-bottom: 1px solid #222;
+        }
+
+        .login-container {
+            margin-top: 40px;
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 { font-size: 40px; font-weight: 700; margin-bottom: 40px; letter-spacing: -1px; }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            background-color: #121212;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input:focus { outline: 2px solid white; border-color: white; }
+
+        .btn-green {
+            background-color: #1db954;
+            color: black;
+            font-weight: 700;
+            border-radius: 50px;
+            padding: 14px;
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .btn-green:hover { background-color: #1ed760; transform: scale(1.02); }
+
+        .divider {
+            margin: 25px 0;
+            height: 1px;
+            background-color: #333;
+            position: relative;
+        }
+
+        .divider span {
+            position: absolute;
+            background: black;
+            padding: 0 10px;
+            top: -10px;
+            left: 42%;
+            color: #b3b3b3;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn-signup {
+            background: transparent;
+            border: 1px solid #555;
+            color: #b3b3b3;
+            width: 100%;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        .btn-signup:hover { border-color: white; color: white; }
+
+        .alert { background: #e91429; color: white; padding: 10px; margin-bottom: 15px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <i class="fab fa-spotify" style="font-size: 40px;"></i>
+</div>
+
+<div class="login-container">
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}<div class="alert">{{ messages[0] }}</div>{% endif %}
+    {% endwith %}
+
+    <!-- LOGIN FORM -->
+    <div id="login-section">
+        <p style="font-weight: bold; margin-bottom: 10px;">To continue, log in to Spotify.</p>
+        <form action="/login" method="POST">
+            <input type="text" name="username" placeholder="Email or Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button class="btn-green">LOG IN</button>
+        </form>
+
+        <div class="divider"><span>OR</span></div>
+
+        <p style="font-weight: bold; font-size: 18px;">Don't have an account?</p>
+        <button class="btn-signup" onclick="document.getElementById('login-section').style.display='none'; document.getElementById('signup-section').style.display='block';">SIGN UP FOR SPOTIFY</button>
+    </div>
+
+    <!-- SIGNUP FORM (Hidden by default) -->
+    <div id="signup-section" style="display: none;">
+        <p style="font-weight: bold; margin-bottom: 10px;">Sign up with your email address.</p>
+        <form action="/register" method="POST">
+            <input type="email" name="email" placeholder="What's your email?" required>
+            <input type="text" name="username" placeholder="What should we call you?" required>
+            <input type="password" name="password" placeholder="Create a password" required>
+            <button class="btn-green" style="background-color: white; color: black;">SIGN UP</button>
+        </form>
+        <br>
+        <button style="background:none; border:none; color:white; text-decoration:underline; cursor:pointer;" onclick="document.getElementById('login-section').style.display='block'; document.getElementById('signup-section').style.display='none';">Go back to Login</button>
+    </div>
+
+</div>
+</body>
+</html>
